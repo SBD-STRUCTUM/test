@@ -1,0 +1,15 @@
+resources:
+  pipelines:
+    flujo_medallion_bronze_silver_pipeline:
+      name: Flujo Medallion Bronze-Silver Pipeline
+      libraries:
+        - glob:
+            include: /Workspace../src/flujo_medallion_bronze_silver_pipeline/transformations/**
+      catalog: workspace
+      channel: CURRENT
+      continuous: false
+      parent_path: /Workspace/Users/steven.buritica@structum-co.com
+      photon: true
+      root_path: ../src/flujo_medallion_bronze_silver_pipeline
+      schema: silver
+      serverless: true
