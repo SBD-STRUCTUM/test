@@ -4,7 +4,7 @@ resources:
       name: Flujo Medallion Bronze-Silver Pipeline
       libraries:
         - glob:
-            include: /Workspace../src/flujo_medallion_bronze_silver_pipeline/transformations/**
+            include: ${workspace.file_path}/src/flujo_medallion_bronze_silver_pipeline/transformations/**
       catalog: ${var.catalog}
       channel: CURRENT
       continuous: false
