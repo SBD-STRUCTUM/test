@@ -1,13 +1,13 @@
 -- Capa silver: ventas validadas y estandarizadas
--- Origen: workspace.bronze.ventasdata (dato crudo, sin transformar)
+-- Origen: ${catalog}.bronze.ventasdata (dato crudo, sin transformar)
 -- Transformaciones: Fecha bigint (yyyymmdd) -> DATE, decimales a DECIMAL(18,2),
 -- textos con TRIM, moneda en mayúsculas, deduplicación por VentaID.
-CREATE OR REFRESH MATERIALIZED VIEW workspace.silver.ventasdata (
+CREATE OR REFRESH MATERIALIZED VIEW ${catalog}.${silver_schema}.ventasdata (
   CONSTRAINT clave_venta_no_nula EXPECT (VentaID IS NOT NULL) ON VIOLATION DROP ROW,
   CONSTRAINT monto_bruto_consistente EXPECT (ABS(VentaBruta - Cantidad * PrecioUnitario) <= 1) ON VIOLATION DROP ROW,
   CONSTRAINT monto_neto_consistente EXPECT (ABS(VentaNeta - (VentaBruta - DescuentoValor)) <= 1) ON VIOLATION DROP ROW
 )
-COMMENT 'Silver: ventas validadas y estandarizadas. Fecha convertida a DATE, deduplicadas por VentaID, montos verificados (VentaBruta = Cantidad*PrecioUnitario, VentaNeta = VentaBruta - DescuentoValor). Origen: workspace.bronze.ventasdata.'
+COMMENT 'Silver: ventas validadas y estandarizadas. Fecha convertida a DATE, deduplicadas por VentaID, montos verificados (VentaBruta = Cantidad*PrecioUnitario, VentaNeta = VentaBruta - DescuentoValor). Origen: ${catalog}.bronze.ventasdata.'
 AS
 SELECT
   TRIM(VentaID) AS VentaID,
@@ -27,6 +27,6 @@ SELECT
   ROUND(CAST(CostoTotal AS DECIMAL(18,2)), 2) AS CostoTotal,
   ROUND(CAST(Margen AS DECIMAL(18,2)), 2) AS Margen,
   UPPER(TRIM(Moneda)) AS Moneda
-FROM workspace.bronze.ventasdata
+FROM ${catalog}.bronze.ventasdata
 WHERE VentaID IS NOT NULL AND Fecha IS NOT NULL
 QUALIFY ROW_NUMBER() OVER (PARTITION BY VentaID ORDER BY Fecha DESC) = 1

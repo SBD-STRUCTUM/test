@@ -7,17 +7,14 @@ bundle:
 include:
   - resources/*.yml
 
-artifacts:
-  python_artifact:
-    type: whl
-    build: uv build --wheel
-
 # Variable declarations. These variables are assigned in the dev/prod targets below.
 variables:
   catalog:
     description: The catalog to use
-  schema:
-    description: The schema to use
+  silver_schema:
+    description: The schema for the silver layer
+  gold_schema:
+    description: The schema for the gold layer
 
 targets:
   dev:
@@ -31,7 +28,8 @@ targets:
       host: https://dbc-d8dc230d-c625.cloud.databricks.com
     variables:
       catalog: workspace
-      schema: ${workspace.current_user.short_name}
+      silver_schema: silver_dev
+      gold_schema: gold_dev
   prod:
     mode: production
     workspace:
@@ -40,7 +38,8 @@ targets:
       root_path: /Workspace/Users/steven.buritica@structum-co.com/.bundle/${bundle.name}/${bundle.target}
     variables:
       catalog: workspace
-      schema: prod
+      silver_schema: silver
+      gold_schema: gold
     permissions:
       - user_name: steven.buritica@structum-co.com
         level: CAN_MANAGE

@@ -1,8 +1,8 @@
 -- Capa gold: evolución mensual de las ventas
--- Origen: workspace.silver.ventasdata (ventas validadas)
+-- Origen: ${catalog}.${silver_schema}.ventasdata (ventas validadas)
 -- Responde: ¿cómo evoluciona la venta bruta, la venta neta y el margen mes a mes?
-CREATE OR REFRESH MATERIALIZED VIEW workspace.gold.ventas_por_mes
-COMMENT 'Gold: resumen mensual de ventas. Transacciones, venta bruta, descuentos, venta neta, costo y margen por mes. Origen: workspace.silver.ventasdata.'
+CREATE OR REFRESH MATERIALIZED VIEW ${catalog}.${gold_schema}.ventas_por_mes
+COMMENT 'Gold: resumen mensual de ventas. Transacciones, venta bruta, descuentos, venta neta, costo y margen por mes. Origen: ${catalog}.${silver_schema}.ventasdata.'
 AS
 SELECT
   CAST(date_trunc('month', Fecha) AS DATE) AS Mes,
@@ -12,5 +12,5 @@ SELECT
   ROUND(SUM(VentaNeta), 2) AS VentaNetaTotal,
   ROUND(SUM(CostoTotal), 2) AS CostoTotal,
   ROUND(SUM(Margen), 2) AS MargenTotal
-FROM workspace.silver.ventasdata
+FROM ${catalog}.${silver_schema}.ventasdata
 GROUP BY ALL

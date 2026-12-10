@@ -5,11 +5,15 @@ resources:
       libraries:
         - glob:
             include: /Workspace../src/flujo_medallion_bronze_silver_pipeline/transformations/**
-      catalog: workspace
+      catalog: ${var.catalog}
       channel: CURRENT
       continuous: false
       parent_path: /Workspace/Users/steven.buritica@structum-co.com
       photon: true
       root_path: ../src/flujo_medallion_bronze_silver_pipeline
-      schema: silver
+      schema: ${var.silver_schema}
       serverless: true
+      parameters:
+        catalog: ${var.catalog}
+        silver_schema: ${var.silver_schema}
+        gold_schema: ${var.gold_schema}
